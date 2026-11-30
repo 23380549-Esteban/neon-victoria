@@ -1,0 +1,120 @@
+{% extends 'tienda_led/base.html' %}
+
+{% block content %}
+<style>
+    .cart-container {
+        background: #111;
+        padding: 30px;
+        border-radius: 10px;
+        border: 1px solid #0ff;
+        box-shadow: 0 0 15px rgba(0, 255, 255, 0.3), inset 0 0 10px rgba(0, 255, 255, 0.1);
+    }
+    
+    .cart-table {
+        width: 100%;
+        border-collapse: collapse;
+        color: #fff;
+    }
+    
+    .cart-table th, .cart-table td {
+        padding: 15px;
+        text-align: left;
+        border-bottom: 1px solid #333;
+    }
+    
+    .cart-table th {
+        color: #0ff;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+    }
+
+    .cart-table tr:hover td {
+        background-color: rgba(0, 255, 255, 0.05);
+    }
+    
+    .total-container {
+        text-align: right;
+        margin-top: 20px;
+        padding-top: 20px;
+        border-top: 2px solid #0ff;
+    }
+    
+    .total-text {
+        font-size: 2rem;
+        font-weight: bold;
+        color: #0f0;
+        text-shadow: 0 0 10px #0f0;
+        margin-bottom: 20px;
+    }
+    
+    .btn-pay {
+        background: transparent;
+        color: #0f0;
+        border: 2px solid #0f0;
+        padding: 15px 30px;
+        font-size: 18px;
+        font-weight: bold;
+        text-transform: uppercase;
+        cursor: pointer;
+        border-radius: 5px;
+        box-shadow: 0 0 10px #0f0, inset 0 0 5px #0f0;
+        transition: 0.3s;
+        text-decoration: none;
+        display: inline-block;
+    }
+    
+    .btn-pay:hover { 
+        background: #0f0; 
+        color: #000; 
+        box-shadow: 0 0 30px #0f0; 
+    }
+
+    .empty-cart {
+        text-align: center;
+        padding: 40px;
+        color: #aaa;
+        font-size: 1.2rem;
+    }
+</style>
+
+<h2 style="color: #0ff; text-shadow: 0 0 10px #0ff;">🛒 Tu Carrito de Compras</h2>
+
+<div class="cart-container">
+    {% if carrito_lista %}
+        <table class="cart-table">
+            <thead>
+                <tr>
+                    <th>Producto</th>
+                    <th>Precio</th>
+                    <th>Cant.</th>
+                    <th>Subtotal</th>
+                    <th>Acción</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in carrito_lista %}
+                <tr>
+                    <td><strong>{{ item.nombre }}</strong></td>
+                    <td>${{ item.precio }}</td>
+                    <td>{{ item.cantidad }}</td>
+                    <td style="color: #0ff;">${{ item.subtotal }}</td>
+                    <td>
+                        <a href="{% url 'eliminar_carrito' item.id %}" style="color: #ff003c; text-decoration: none; border: 1px solid #ff003c; padding: 5px 10px; border-radius: 3px;">Quitar</a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        
+        <div class="total-container">
+            <div class="total-text">Total: ${{ total }}</div>
+            <a href="{% url 'checkout' %}" class="btn-pay">Cerrar Pedido (Pago contra entrega)</a>
+        </div>
+    {% else %}
+        <div class="empty-cart">
+            <p>Tu carrito está vacío. ¡Ve al catálogo y elige un letrero neón!</p>
+            <a href="{% url 'catalogo' %}" style="color: #0ff;">Volver al Catálogo</a>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

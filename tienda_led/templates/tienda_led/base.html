@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Anuncios LED Neón - Ciudad Victoria</title>
+    <link href="https://fonts.googleapis.com/css2?family=Vibur&family=Roboto:wght@300;400;700&display=swap" rel="stylesheet">
+    <style>
+        /* Animación para simular un tubo de neón encendiendo o fallando levemente */
+        @keyframes neon-flicker {
+            0%, 19%, 21%, 23%, 25%, 54%, 56%, 100% {
+                text-shadow: 0 0 5px #fff, 0 0 10px #fff, 0 0 20px #ff00de, 0 0 40px #ff00de, 0 0 80px #ff00de;
+                opacity: 1;
+            }
+            20%, 24%, 55% {
+                text-shadow: none;
+                opacity: 0.5;
+            }
+        }
+        
+        .flicker {
+            animation: neon-flicker 4s infinite alternate;
+        }
+    
+        
+        body { 
+            font-family: 'Roboto', sans-serif; 
+            background-color: #050505; 
+            color: #fff; 
+            margin: 0; 
+        }
+        
+        
+        header { 
+            background: #111; 
+            padding: 20px; 
+            text-align: center;
+            border-bottom: 2px solid #0ff;
+            box-shadow: 0 0 15px #0ff;
+        }
+        
+        /* Tipografía cursiva que simula un tubo de neón */
+        h1 { 
+            font-family: 'Vibur', cursive; 
+            font-size: 3rem; 
+            color: #fff;
+            text-shadow: 0 0 5px #fff, 0 0 10px #fff, 0 0 20px #ff00de, 0 0 40px #ff00de, 0 0 80px #ff00de; 
+            margin: 0 0 10px 0;
+        }
+
+        nav a { 
+            color: #fff; 
+            margin: 0 15px; 
+            text-decoration: none; 
+            font-weight: bold; 
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            transition: 0.3s;
+        }
+        nav a:hover { color: #0ff; text-shadow: 0 0 10px #0ff; }
+
+        .container { max-width: 1200px; margin: 30px auto; padding: 20px; }
+        
+        .alert { background: rgba(0, 255, 0, 0.1); color: #0f0; border: 1px solid #0f0; padding: 10px; margin-bottom: 20px; border-radius: 5px; box-shadow: 0 0 10px #0f0; }
+
+        /* Aviso de envíos locales */
+        .local-notice {
+            background: rgba(255, 255, 0, 0.1);
+            color: #ffea00;
+            border: 1px solid #ffea00;
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+            font-weight: bold;
+            box-shadow: 0 0 10px rgba(255, 234, 0, 0.5);
+            margin-bottom: 30px;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1 class="flicker">Neón Victoria</h1>
+        <nav>
+            <a href="{% url 'catalogo' %}">Catálogo</a>
+            <a href="{% url 'cotizar_personalizado' %}">Diseño Personalizado</a>
+            <a href="{% url 'ver_carrito' %}" style="color: #0f0; text-shadow: 0 0 10px #0f0;">🛒 Mi Carrito</a>
+        </nav>
+    </header>
+    <div class="container">
+        <div class="local-notice">
+            📍 <strong>Atención:</strong> Por el momento solo realizamos diseños, entregas e instalaciones locales en <strong>Ciudad Victoria, Tamaulipas</strong>. No hacemos pedidos nacionales.
+        </div>
+
+        {% if messages %}
+            {% for message in messages %}
+                <div class="alert">{{ message }}</div>
+            {% endfor %}
+        {% endif %}
+        
+        {% block content %}{% endblock %}
+    </div>
+</body>
+</html>

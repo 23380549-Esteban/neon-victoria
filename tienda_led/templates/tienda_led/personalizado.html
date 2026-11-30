@@ -1,0 +1,166 @@
+{% extends 'tienda_led/base.html' %}
+
+{% block content %}
+<style>
+    /* Estilos del selector visual de colores */
+    .color-selector {
+        display: flex;
+        gap: 15px;
+        margin-bottom: 20px;
+        flex-wrap: wrap;
+    }
+    .color-btn {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        cursor: pointer;
+        border: 2px solid transparent;
+        transition: all 0.3s ease;
+    }
+    
+    /* Paleta de colores Neón */
+    .c-rosa { background: #ff00de; box-shadow: 0 0 10px #ff00de; }
+    .c-azul { background: #00f3ff; box-shadow: 0 0 10px #00f3ff; }
+    .c-verde { background: #0fff50; box-shadow: 0 0 10px #0fff50; }
+    .c-rojo { background: #ff003c; box-shadow: 0 0 10px #ff003c; }
+    .c-amarillo { background: #fdf500; box-shadow: 0 0 10px #fdf500; }
+    .c-blanco { background: #ffffff; box-shadow: 0 0 10px #ffffff; }
+
+    .color-btn.selected {
+        border: 3px solid #fff;
+        transform: scale(1.2);
+    }
+
+    .form-container {
+        background: #111; 
+        padding: 30px; 
+        border-radius: 10px;
+        border: 1px solid #ff00de;
+        box-shadow: 0 0 20px rgba(255, 0, 222, 0.5), inset 0 0 10px rgba(255, 0, 222, 0.2);
+    }
+    
+    input, textarea, select {
+        width: 100%;
+        padding: 10px;
+        margin-bottom: 15px;
+        background: #222;
+        border: 1px solid #0ff;
+        color: #fff;
+        border-radius: 5px;
+    }
+    input:focus, textarea:focus { outline: none; box-shadow: 0 0 10px #0ff; }
+    
+    .btn-submit {
+        background: transparent;
+        color: #ff00de;
+        border: 2px solid #ff00de;
+        padding: 15px 30px;
+        font-size: 18px;
+        font-weight: bold;
+        text-transform: uppercase;
+        cursor: pointer;
+        border-radius: 5px;
+        box-shadow: 0 0 10px #ff00de, inset 0 0 5px #ff00de;
+        transition: 0.3s;
+        width: 100%;
+    }
+    .btn-submit:hover { background: #ff00de; color: #000; box-shadow: 0 0 30px #ff00de; }
+</style>
+
+<h2 style="text-shadow: 0 0 10px #ff00de; color: #ff00de;">Solicitar Letrero a la Medida</h2>
+<p>Dinos tu idea y te diseñaremos el letrero perfecto para tu espacio.</p>
+
+<div class="form-container">
+    <form method="post">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit" class="btn-submit">Enviar Solicitud de Diseño</button>
+    </form>
+</div>
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+    
+    const inputColores = document.getElementById("id_colores_elegidos");
+    inputColores.style.display = "none";
+    inputColores.parentElement.querySelector("label[for='id_colores_elegidos']").innerText += " (Selecciona en los círculos):";
+
+    const selectorDiv = document.createElement("div");
+    selectorDiv.className = "color-selector";
+
+    const paleta = [
+        { nombre: "Rosa", clase: "c-rosa" },
+        { nombre: "Azul", clase: "c-azul" },
+        { nombre: "Verde", clase: "c-verde" },
+        { nombre: "Rojo", clase: "c-rojo" },
+        { nombre: "Amarillo", clase: "c-amarillo" },
+        { nombre: "Blanco", clase: "c-blanco" }
+    ];
+
+    paleta.forEach(c => {
+        let btn = document.createElement("div");
+        btn.className = `color-btn ${c.clase}`;
+        btn.dataset.color = c.nombre;
+        btn.title = c.nombre;
+        selectorDiv.appendChild(btn);
+    });
+
+    // Insertamos los botones justo después del input oculto
+    inputColores.parentNode.insertBefore(selectorDiv, inputColores.nextSibling);
+
+    // 3. Lógica para limitar colores según el tamaño elegido
+    let seleccionados = [];
+    const selectTamano = document.getElementById("id_tamano");
+
+    // Función que lee si seleccionaste Chico (2), Mediano (4) o Grande (5)
+    function obtenerMaxColores() {
+        if (!selectTamano.options[selectTamano.selectedIndex]) return 5;
+        const texto = selectTamano.options[selectTamano.selectedIndex].text.toLowerCase();
+        if (texto.includes("chico")) return 2;
+        if (texto.includes("mediano")) return 4;
+        return 5;
+    }
+
+    // Si el usuario cambia el tamaño, recortamos los colores que sobran
+    selectTamano.addEventListener("change", function() {
+        const max = obtenerMaxColores();
+        while (seleccionados.length > max) {
+            let colorRemovido = seleccionados.pop(); 
+            let btn = selectorDiv.querySelector(`[data-color="${colorRemovido}"]`);
+            if(btn) btn.classList.remove("selected");
+        }
+        actualizarInputText();
+    });
+
+    // Evento al hacer clic en un color
+    selectorDiv.addEventListener("click", function(e) {
+        if (e.target.classList.contains("color-btn")) {
+            const color = e.target.dataset.color;
+            const max = obtenerMaxColores();
+
+            if (seleccionados.includes(color)) {
+                // Si el color ya estaba, lo deselecciona
+                seleccionados = seleccionados.filter(c => c !== color);
+                e.target.classList.remove("selected");
+            } else {
+                // Si es un color nuevo y ya se alcanzó el límite permitido
+                if (seleccionados.length >= max) {
+                    // Quitamos el último que había seleccionado (comportamiento exacto que pediste)
+                    let colorRemovido = seleccionados.pop();
+                    let btnRemovido = selectorDiv.querySelector(`[data-color="${colorRemovido}"]`);
+                    if(btnRemovido) btnRemovido.classList.remove("selected");
+                }
+                // Agregamos el nuevo
+                seleccionados.push(color);
+                e.target.classList.add("selected");
+            }
+            actualizarInputText();
+        }
+    });
+
+    // Guarda los nombres
+    function actualizarInputText() {
+        inputColores.value = seleccionados.join(", ");
+    }
+});
+</script>
+{% endblock %}
