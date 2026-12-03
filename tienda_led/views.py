@@ -3,7 +3,7 @@ from django.contrib import messages
 from django.contrib.auth.forms import UserCreationForm
 from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required
-
+from .forms import PedidoPersonalizadoForm, OrdenCompraForm, RegistroUsuarioForm
 from .models import ProductoPlantilla, OrdenCompra, ItemOrden, PedidoPersonalizado
 from .forms import PedidoPersonalizadoForm, OrdenCompraForm
 from .carrito import Carrito
@@ -106,13 +106,13 @@ def checkout(request):
 def registro(request):
     next_url = request.GET.get('next') or request.POST.get('next') or '/'
     if request.method == 'POST':
-        form = UserCreationForm(request.POST)
+        form = RegistroUsuarioForm(request.POST)
         if form.is_valid():
             usuario = form.save()
             login(request, usuario)  # Inicia sesión automáticamente al registrarse
             return redirect(next_url)
     else:
-        form = UserCreationForm()
+        form = RegistroUsuarioForm()
     return render(request, 'tienda_led/registro.html', {'form': form, 'next': next_url})
 
 
