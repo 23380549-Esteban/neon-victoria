@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mis Pedidos - Neón Victoria</title>
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            background-color: #0d0d12;
+            color: #ffffff;
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 20px 16px;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 24px;
+            border-bottom: 1px solid #333;
+            padding-bottom: 12px;
+        }
+        h1 { color: #00f3ff; margin: 0; font-size: 1.5rem; }
+        h2 { color: #ff007f; font-size: 1.2rem; margin-top: 28px; }
+        .btn-volver {
+            color: #00f3ff;
+            text-decoration: none;
+            border: 1px solid #00f3ff;
+            padding: 8px 14px;
+            border-radius: 6px;
+            font-size: 0.9rem;
+        }
+        .card {
+            background-color: #161622;
+            border: 1px solid #2a2a3d;
+            border-radius: 10px;
+            padding: 16px;
+            margin-bottom: 14px;
+        }
+        .card-title {
+            font-weight: bold;
+            color: #00f3ff;
+            margin-bottom: 6px;
+        }
+        .card p {
+            margin: 4px 0;
+            font-size: 0.95rem;
+            color: #d0d0e0;
+        }
+        .empty {
+            color: #888;
+            font-style: italic;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Mis Pedidos ({{ user.username }})</h1>
+            <a href="/" class="btn-volver">← Volver a la tienda</a>
+        </div>
+
+        <h2>Compras de Catálogo</h2>
+        {% for orden in ordenes %}
+            <div class="card">
+                <div class="card-title">Pedido #{{ orden.id }}</div>
+                <p>{{ orden }}</p>
+            </div>
+        {% empty %}
+            <p class="empty">Aún no has realizado compras del catálogo.</p>
+        {% endfor %}
+
+        <h2>Cotizaciones Personalizadas</h2>
+        {% for pedido in personalizados %}
+            <div class="card">
+                <div class="card-title">Cotización #{{ pedido.id }}</div>
+                <p>{{ pedido }}</p>
+            </div>
+        {% empty %}
+            <p class="empty">Aún no has enviado pedidos personalizados.</p>
+        {% endfor %}
+    </div>
+</body>
+</html>

@@ -2,10 +2,15 @@
 <html lang="es">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Anuncios LED Neón - Ciudad Victoria</title>
     <link href="https://fonts.googleapis.com/css2?family=Vibur&family=Roboto:wght@300;400;700&display=swap" rel="stylesheet">
     <style>
-        /* Animación para simular un tubo de neón encendiendo o fallando levemente */
+        * {
+            box-sizing: border-box;
+        }
+
+        /* Animación para simular un tubo de neón */
         @keyframes neon-flicker {
             0%, 19%, 21%, 23%, 25%, 54%, 56%, 100% {
                 text-shadow: 0 0 5px #fff, 0 0 10px #fff, 0 0 20px #ff00de, 0 0 40px #ff00de, 0 0 80px #ff00de;
@@ -20,59 +25,122 @@
         .flicker {
             animation: neon-flicker 4s infinite alternate;
         }
-    
         
         body { 
             font-family: 'Roboto', sans-serif; 
             background-color: #050505; 
             color: #fff; 
-            margin: 0; 
+            margin: 0;
+            overflow-x: hidden;
+            line-height: 1.5;
         }
-        
         
         header { 
             background: #111; 
-            padding: 20px; 
+            padding: 18px 16px; 
             text-align: center;
             border-bottom: 2px solid #0ff;
             box-shadow: 0 0 15px #0ff;
         }
         
-        /* Tipografía cursiva que simula un tubo de neón */
+        /* Tipografía cursiva adaptable al tamaño de pantalla */
         h1 { 
             font-family: 'Vibur', cursive; 
-            font-size: 3rem; 
+            font-size: clamp(2.1rem, 7vw, 3rem); 
             color: #fff;
             text-shadow: 0 0 5px #fff, 0 0 10px #fff, 0 0 20px #ff00de, 0 0 40px #ff00de, 0 0 80px #ff00de; 
-            margin: 0 0 10px 0;
+            margin: 0 0 14px 0;
+            line-height: 1.2;
+        }
+
+        nav {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            align-items: center;
+            gap: 12px 20px;
         }
 
         nav a { 
             color: #fff; 
-            margin: 0 15px; 
             text-decoration: none; 
             font-weight: bold; 
             text-transform: uppercase;
-            letter-spacing: 2px;
+            letter-spacing: 1.5px;
+            font-size: 0.95rem;
             transition: 0.3s;
+            white-space: nowrap;
         }
-        nav a:hover { color: #0ff; text-shadow: 0 0 10px #0ff; }
 
-        .container { max-width: 1200px; margin: 30px auto; padding: 20px; }
+        nav a:hover { 
+            color: #0ff; 
+            text-shadow: 0 0 10px #0ff; 
+        }
+
+        .nav-user {
+            color: #ccc;
+            font-size: 0.9rem;
+        }
+
+        .btn-logout {
+            background: none;
+            border: 1px solid #00f3ff;
+            border-radius: 5px;
+            color: #00f3ff;
+            cursor: pointer;
+            font-size: 0.85rem;
+            font-weight: bold;
+            padding: 4px 10px;
+            text-transform: uppercase;
+        }
+
+        .btn-logout:hover {
+            background: #00f3ff;
+            color: #000;
+        }
+
+        .container { 
+            max-width: 1200px; 
+            margin: 24px auto; 
+            padding: 16px; 
+        }
         
-        .alert { background: rgba(0, 255, 0, 0.1); color: #0f0; border: 1px solid #0f0; padding: 10px; margin-bottom: 20px; border-radius: 5px; box-shadow: 0 0 10px #0f0; }
+        .alert { 
+            background: rgba(0, 255, 0, 0.1); 
+            color: #0f0; 
+            border: 1px solid #0f0; 
+            padding: 12px; 
+            margin-bottom: 20px; 
+            border-radius: 5px; 
+            box-shadow: 0 0 10px #0f0; 
+        }
 
         /* Aviso de envíos locales */
         .local-notice {
             background: rgba(255, 255, 0, 0.1);
             color: #ffea00;
             border: 1px solid #ffea00;
-            padding: 15px;
+            padding: 14px;
             border-radius: 8px;
             text-align: center;
             font-weight: bold;
+            font-size: 0.95rem;
             box-shadow: 0 0 10px rgba(255, 234, 0, 0.5);
-            margin-bottom: 30px;
+            margin-bottom: 24px;
+        }
+
+        @media (max-width: 600px) {
+            nav {
+                gap: 10px 14px;
+            }
+            nav a {
+                font-size: 0.85rem;
+                letter-spacing: 1px;
+            }
+            .container {
+                margin: 12px auto;
+                padding: 12px;
+            }
         }
     </style>
 </head>
@@ -83,6 +151,17 @@
             <a href="{% url 'catalogo' %}">Catálogo</a>
             <a href="{% url 'cotizar_personalizado' %}">Diseño Personalizado</a>
             <a href="{% url 'ver_carrito' %}" style="color: #0f0; text-shadow: 0 0 10px #0f0;">🛒 Mi Carrito</a>
+            {% if user.is_authenticated %}
+                <a href="{% url 'mis_pedidos' %}">Mis Pedidos</a>
+                <span class="nav-user">Hola, {{ user.username }}</span>
+                <form method="post" action="{% url 'logout' %}" style="display:inline; margin:0;">
+                    {% csrf_token %}
+                    <button type="submit" class="btn-logout">Cerrar sesión</button>
+                </form>
+            {% else %}
+                <a href="{% url 'login' %}">Iniciar sesión</a>
+                <a href="{% url 'registro' %}">Registrarse</a>
+            {% endif %}
         </nav>
     </header>
     <div class="container">

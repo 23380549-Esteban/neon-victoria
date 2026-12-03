@@ -1,4 +1,5 @@
 from django.db import models
+from django.contrib.auth.models import User
 
 # 1. MODELO PARA LOS ANUNCIOS PREESTABLECIDOS 
 class ProductoPlantilla(models.Model):
@@ -17,7 +18,6 @@ class OpcionTamano(models.Model):
     medidas = models.CharField(max_length=50, help_text="Ej: 40 x 25 cm")
     precio_base = models.DecimalField(max_digits=10, decimal_places=2)
     max_colores = models.IntegerField(help_text="Límite de colores permitidos (ej. 2 para chico)")
-
     def __str__(self):
         return f"{self.nombre} ({self.medidas}) - ${self.precio_base}"
 
@@ -55,6 +55,8 @@ class PedidoPersonalizado(models.Model):
     fecha_pedido = models.DateTimeField(auto_now_add=True)
     estado = models.CharField(max_length=50, default='Pendiente', help_text="Ej: Pendiente, Pagado, En Producción, Entregado")
 
+    usuario = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, blank=True)
+
     def __str__(self):
         return f"Pedido Personalizado - {self.nombre_cliente} ({self.fecha_pedido.strftime('%d/%m/%Y')})"
     
@@ -65,7 +67,8 @@ class OrdenCompra(models.Model):
     total = models.DecimalField(max_digits=10, decimal_places=2)
     fecha = models.DateTimeField(auto_now_add=True)
     estado = models.CharField(max_length=50, default='Pendiente de Entrega')
-    
+    usuario = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, blank=True)
+
     def __str__(self):
         return f"Orden #{self.id} - {self.nombre_cliente}"
 

@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Iniciar Sesión - Neón Victoria</title>
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            background-color: #0d0d12;
+            color: #ffffff;
+            font-family: Arial, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 16px;
+        }
+        .auth-card {
+            background-color: #161622;
+            border: 1px solid #ff007f;
+            box-shadow: 0 0 15px rgba(255, 0, 127, 0.3);
+            border-radius: 12px;
+            padding: 28px 24px;
+            width: 100%;
+            max-width: 400px;
+        }
+        h2 { text-align: center; color: #00f3ff; margin-top: 0; }
+        form p { display: flex; flex-direction: column; margin-bottom: 14px; }
+        label { margin-bottom: 6px; font-size: 0.9rem; color: #ccc; }
+        input[type="text"], input[type="password"] {
+            padding: 12px;
+            border-radius: 6px;
+            border: 1px solid #333;
+            background: #0d0d12;
+            color: #fff;
+            font-size: 1rem;
+            width: 100%;
+        }
+        button {
+            width: 100%;
+            padding: 12px;
+            background-color: #ff007f;
+            color: #fff;
+            border: none;
+            border-radius: 6px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 8px;
+        }
+        .link-alt { text-align: center; margin-top: 16px; font-size: 0.9rem; }
+        .link-alt a { color: #00f3ff; text-decoration: none; }
+        .errorlist { color: #ff5555; list-style: none; padding: 0; font-size: 0.85rem; }
+    </style>
+</head>
+<body>
+    <div class="auth-card">
+        <h2>Iniciar Sesión</h2>
+        <form method="post">
+            {% csrf_token %}
+            {{ form.as_p }}
+            {% if next %}
+                <input type="hidden" name="next" value="{{ next }}">
+            {% endif %}
+            <button type="submit">Entrar</button>
+        </form>
+        <div class="link-alt">
+            ¿No tienes cuenta? <a href="{% url 'registro' %}{% if next %}?next={{ next }}{% endif %}">Regístrate aquí</a>
+        </div>
+    </div>
+</body>
+</html>

@@ -2,22 +2,135 @@
 
 {% block content %}
 <style>
-    .catalog-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; margin-top: 20px; }
-    .neon-card { background: #111; padding: 20px; border-radius: 10px; display: flex; flex-direction: column; box-shadow: -5px -5px 15px rgba(255, 0, 0, 0.6), 5px -5px 15px rgba(0, 255, 0, 0.6), 0px 5px 15px rgba(0, 0, 255, 0.6); border: 1px solid #333; }
+    /* Cuadrícula automática: 1 columna en celular, 2 en tablet, 3-4 en PC */
+    .catalog-grid { 
+        display: grid; 
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); 
+        gap: 20px; 
+        margin-top: 20px; 
+    }
+
+    .neon-card { 
+        background: #111; 
+        padding: 20px; 
+        border-radius: 10px; 
+        display: flex; 
+        flex-direction: column; 
+        box-shadow: -5px -5px 15px rgba(255, 0, 0, 0.5), 5px -5px 15px rgba(0, 255, 0, 0.5), 0px 5px 15px rgba(0, 0, 255, 0.5); 
+        border: 1px solid #333; 
+    }
     
     /* Contenedor fijo para alinear imágenes de distintos tamaños */
-    .img-box { width: 100%; height: 200px; display: flex; align-items: center; justify-content: center; overflow: hidden; border-radius: 5px; margin-bottom: 15px; }
-    .img-box img { width: 100%; height: 100%; object-fit: cover; }
+    .img-box { 
+        width: 100%; 
+        height: 200px; 
+        display: flex; 
+        align-items: center; 
+        justify-content: center; 
+        overflow: hidden; 
+        border-radius: 5px; 
+        margin-bottom: 15px; 
+    }
+    .img-box img { 
+        width: 100%; 
+        height: 100%; 
+        object-fit: cover; 
+    }
     
     /* Flex-grow empuja el footer hacia abajo alineando todo */
-    .text-box { flex-grow: 1; display: flex; flex-direction: column; }
-    .card-footer { margin-top: auto; }
-    
-    /* Estilos del formulario de compra */
-    .action-row { display: flex; gap: 10px; align-items: center; justify-content: space-between; }
-    .qty-input { width: 60px; background: #222; border: 1px solid #0ff; color: #fff; padding: 10px; border-radius: 5px; text-align: center; }
-    .neon-btn { background: transparent; color: #fff; padding: 12px; border: 2px solid #0ff; flex-grow: 1; cursor: pointer; font-weight: bold; border-radius: 5px; box-shadow: 0 0 5px #0ff, inset 0 0 5px #0ff; transition: 0.3s; }
-    .neon-btn:hover { background: #0ff; color: #000; box-shadow: 0 0 20px #0ff; }
+    .text-box { 
+        flex-grow: 1; 
+        display: flex; 
+        flex-direction: column;
+        word-wrap: break-word;
+    }
+    .text-box h3 {
+        margin-top: 0;
+        margin-bottom: 8px;
+        line-height: 1.3;
+    }
+    .text-box p {
+        color: #aaa; 
+        font-size: 0.9rem;
+        margin-top: 0;
+    }
+
+    .card-footer { 
+        margin-top: auto; 
+        padding-top: 10px;
+    }
+
+    .precio-neon {
+        color: #0f0; 
+        font-size: 1.5rem; 
+        text-shadow: 0 0 10px #0f0; 
+        text-align: center;
+        margin: 8px 0 12px 0;
+    }
+
+    .form-cantidad { 
+        display: flex; 
+        flex-direction: column; 
+        gap: 10px; 
+    }
+
+    .selector-cantidad {
+        display: flex; 
+        align-items: center; 
+        justify-content: center; 
+        gap: 8px;
+    }
+
+    .btn-qty {
+        width: 38px;
+        height: 38px;
+        background-color: #161622;
+        color: #00f3ff;
+        border: 1px solid #00f3ff;
+        border-radius: 6px;
+        font-size: 1.2rem;
+        font-weight: bold;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: 0.2s;
+    }
+
+    .btn-qty:hover {
+        background-color: #00f3ff;
+        color: #0d0d12;
+    }
+
+    .input-qty {
+        width: 54px;
+        height: 38px;
+        text-align: center;
+        background-color: #0d0d12;
+        color: #ffffff;
+        border: 1px solid #333;
+        border-radius: 6px;
+        font-size: 1rem;
+        font-weight: bold;
+    }
+
+    .btn-agregar {
+        width: 100%;
+        padding: 12px;
+        background-color: #ff007f;
+        color: #fff;
+        border: none;
+        border-radius: 6px;
+        font-size: 0.95rem;
+        font-weight: bold;
+        cursor: pointer;
+        transition: 0.2s;
+    }
+
+    .btn-agregar:hover {
+        background-color: #e00070;
+        box-shadow: 0 0 12px rgba(255, 0, 127, 0.6);
+    }
 </style>
 
 <h2>Catálogo de Plantillas</h2>
@@ -28,16 +141,20 @@
             <div class="img-box"><img src="{{ producto.imagen.url }}" alt="{{ producto.nombre }}"></div>
         {% endif %}
         <div class="text-box">
-            <h3 style="margin-top: 0;">{{ producto.nombre }}</h3>
-            <p style="color: #aaa; font-size: 0.9rem;">{{ producto.descripcion }}</p>
+            <h3>{{ producto.nombre }}</h3>
+            <p>{{ producto.descripcion }}</p>
         </div>
         
         <div class="card-footer">
-            <h4 style="color: #0f0; font-size: 1.5rem; text-shadow: 0 0 10px #0f0; text-align: center;">${{ producto.precio }}</h4>
-            <form method="POST" action="{% url 'agregar_carrito' producto.id %}" class="action-row">
+            <h4 class="precio-neon">${{ producto.precio }}</h4>
+            <form method="post" action="{% url 'agregar_carrito' producto.id %}" class="form-cantidad">
                 {% csrf_token %}
-                <input type="number" name="cantidad" value="1" min="1" class="qty-input">
-                <button type="submit" class="neon-btn">Agregar</button>
+                <div class="selector-cantidad">
+                    <button type="button" class="btn-qty" onclick="cambiarCantidad(this, -1)">−</button>
+                    <input type="number" name="cantidad" value="1" min="1" max="99" class="input-qty" readonly>
+                    <button type="button" class="btn-qty" onclick="cambiarCantidad(this, 1)">+</button>
+                </div>
+                <button type="submit" class="btn-agregar">Agregar al carrito</button>
             </form>
         </div>
     </div>
@@ -45,4 +162,15 @@
     <p>Aún no hay anuncios registrados.</p>
     {% endfor %}
 </div>
+
+<script>
+function cambiarCantidad(boton, cambio) {
+    const input = boton.parentElement.querySelector('.input-qty');
+    let valor = parseInt(input.value) || 1;
+    valor += cambio;
+    if (valor < 1) valor = 1;
+    if (valor > 99) valor = 99;
+    input.value = valor;
+}
+</script>
 {% endblock %}
